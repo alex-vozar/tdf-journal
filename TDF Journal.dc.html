@@ -433,7 +433,9 @@ const ENTRIES = [
         { title: "One creative job:", text: "once every built-in plant is owned, it invents a new one. The engine checks it." },
         { title: "Limits the engine owns:", text: "never asked on a rainy day or with signs of illness. Pity timer: a packet is guaranteed after 7 days without one." }
       ] },
-      { isPhotoNarrow: true, src: "images/minime-seed.jpg", figref: "15.3", text: "A seed packet left on the doorstep" },
+      { isText: true, text: "The seed packet shows how the work is split. The engine runs every check that has a right answer: rain, illness and the pity timer. The model is only asked the open question of whether today feels like a perfect day, and only after those checks pass. The same pattern repeats when a packet is filled: the engine checks whether every built-in plant is owned, and only then can the model invent one, which is checked again before it reaches the garden." },
+      { isPhoto: true, src: "images/minime-seed-logic.png", figref: "15.3", text: "Seed packet logic: when the model is asked, and what happens when its answer fails a check" },
+      { isPhotoNarrow: true, src: "images/minime-seed.jpg", figref: "15.4", text: "A seed packet left on the doorstep" },
       { isHead: true, text: "Testing" },
       { isText: true, text: "I ran 5 test runs, 225 model calls in total: three voices × three temperatures, in a fixed world, with a judge model guessing which voice wrote each line." },
       { isList: true, items: [
@@ -450,12 +452,14 @@ const ENTRIES = [
       { isText: true, text: "The cat got stuck describing the same scene, and invented things that don’t exist. In one line it said “warm sun spills across the porch tiles…”, but there is no porch. To fix this, the engine now picks what the cat dwells on, and two lines in its instructions stopped the inventing. After the fix: “warm sunlight pools across the woven rug by the kitchen stove.”" },
       { isHead: true, text: "The Cat’s Voice" },
       { isText: true, text: "I started with temperature as the dial. Testing showed the instructions shape the voice far more, so I built three voice tiers (clear, drifting, hazy) and kept temperature as a supporting setting." },
+      { isText: true, text: "The diagram below follows the testing from start to finish: how the test was set up, what the judge found, the fix, and the re-run. Re-running the same test after the fix showed that the lines became more varied without making the three voices harder to tell apart." },
+      { isPhoto: true, src: "images/minime-testing-diagram.png", figref: "15.5", text: "Testing analysis: the test setup, the findings, the fix, and the results before and after" },
       { isHead: true, text: "Invented Plants" },
       { isText: true, text: "The model’s new plants vary a lot in name, shape and quality. This isn’t fixed yet. Next, I want to add more guidance and selection so they’re more consistent." },
       { isHead: true, text: "Reflections" },
       { isText: true, text: "The engine, weather and rain work, and the cat’s voice and judgment are measurable. The biggest thing I learned is that testing reveals problems I would never have found by just reading the output." },
       { isText: true, text: "If I did it again, I’d test it with real wearables now, include more scenes and expand the game view. Next, I want to give the cat its own goals and ways to act on them, and incorporate real data." },
-      { isPhotoNarrow: true, src: "images/minime-interior.png", figref: "15.4", text: "Inside the house" },
+      { isPhotoNarrow: true, src: "images/minime-interior.png", figref: "15.6", text: "Inside the house" },
       { isLink: true, href: "https://game-wearables.vercel.app", linkText: "Play game-wearables ↗" },
       { isLink: true, href: "https://github.com/alex-vozar/game-wearables", linkText: "View code on GitHub ↗" }
     ]
