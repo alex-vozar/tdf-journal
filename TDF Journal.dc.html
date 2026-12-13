@@ -361,21 +361,6 @@
 <script type="text/x-dc" data-dc-script data-props="{}">
 const ENTRIES = [
   {
-    num: "21", title: "Digital Twin Final", type: "PROJECT", date: "12.12", longDate: "DEC 12 2026",
-    stamp: "A21 / 2026", figref: null, heroSlot: null,
-    blocks: [
-      {"isText": true, "text": "Today I checked our team repository against the submission list. It needs the scene, our scripts with their `.meta` files, Packages and ProjectSettings, the modified Python, a README with links and `DIGIPHANT_SETUP.md`, and nothing heavy."},
-      {"isHead": true, "text": "What I Found"},
-      {"isText": true, "text": "The repo was in good shape: every script has its `.meta`, it’s about 7 MB, and the Library, Temp, Logs, recordings and the supplied elephant and pose model are all left out. Three things were wrong. The README had no links to the video or documents, `DIGIPHANT_SETUP.md` still described the Savannah setup, and the only build scene was `ABA_P2` instead of the Circus scene we performed in. I fixed all three, added the group reflection to the README and committed."},
-      {"isText": true, "text": "When I pushed, Git refused because Bhargavi had pushed two commits on Dec 9. I merged them instead of rewriting history, with no conflicts, and checked the README, setup doc and build settings afterwards. I haven’t reopened the merged project in Unity yet."},
-      {"isHead": true, "text": "Sequence Diagram"},
-      {"isText": true, "text": "To show how the system works over time, I drew one pass of the live loop as a sequence."},
-      {"isPhoto": true, "src": "images/dt-sequence-diagram.png", "figref": "21.1", "text": "Sequence of one moment: from a performer’s movement to the elephant, and back to the performer through the cue cards"},
-      {"isHead": true, "text": "Reflections"},
-      {"isText": true, "text": "The architecture diagram shows what is in the system, and the sequence shows what happens in what order. Our role remapping has to run before the instructor’s controls read the signals, and the performers are inside the loop, because what the cue cards ask for changes what they do next."}
-    ]
-  },
-  {
     num: "20", title: "Digital Twin Roles", type: "PROJECT", date: "12.03", longDate: "DEC 03 2026",
     stamp: "A20 / 2026", figref: null, heroSlot: null,
     blocks: [
@@ -392,8 +377,10 @@ const ENTRIES = [
       {"isText": true, "text": "The tracking already splits the picture into three sections, one per performer, so I made it search each section separately. It cuts the picture into the same strips the performers sit in and runs the pose model on each one. Then it maps the bodies back onto the whole picture, keeps a body only for the strip its shoulders are in, and drops duplicates. Whoever sits in a section is that performer, so nobody gets swapped. I tested it with three performers at the camera."},
       {"isCode": true, "text": "SECTION_MARGIN = .04      # a person a little past a line keeps their section\nSECTION_PADDING = .08     # extra width on each side of a strip, as a fraction of the picture"},
       {"isPhoto": true, "src": "images/dt-system-architecture.png", "figref": "20.1", "text": "System architecture: our code (gold dashed) and the instructor’s starter (white), from the performers to the elephant, with the cue cards closing the loop"},
+      {"isText": true, "text": "I also drew one pass of the live loop as a sequence, to show what happens in what order."},
+      {"isPhoto": true, "src": "images/dt-sequence-diagram.png", "figref": "20.2", "text": "Sequence of one moment: from a performer’s movement to the elephant, and back to the performer through the cue cards"},
       {"isHead": true, "text": "Reflections"},
-      {"isText": true, "text": "Drawing the diagram helped me see where we had changed the system. The instructor’s code finds the poses and moves the elephant. We changed how people are sorted, how steering is measured and who controls what. The pose model now runs once per strip, which costs more work, and three people still need to sit about 2 m back, with gaps between them and raised hands kept inside the picture."}
+      {"isText": true, "text": "Drawing the diagrams helped me see where we had changed the system. The instructor’s code finds the poses and moves the elephant. We changed how people are sorted, how steering is measured and who controls what. The sequence also shows that our role remapping has to run before the instructor’s controls read the signals, and that the performers are inside the loop, because what the cue cards ask for changes what they do next. The pose model now runs once per strip, which costs more work, and three people still need to sit about 2 m back, with gaps between them and raised hands kept inside the picture."}
     ]
   },
   {
