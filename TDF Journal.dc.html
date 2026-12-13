@@ -361,119 +361,99 @@
 <script type="text/x-dc" data-dc-script data-props="{}">
 const ENTRIES = [
   {
-    num: "23", title: "Submission Prep and the Data Flow", type: "PROJECT", date: "12.12", longDate: "DEC 12 2026",
-    stamp: "A23 / 2026", figref: null, heroSlot: null,
-    blocks: [
-      {"isText": true, "text": "Today I checked the team repository against the submission list: scene, scripts with their `.meta` files, Packages and ProjectSettings, the modified Python, a README with links and `DIGIPHANT_SETUP.md`, and nothing heavy."},
-      {"isHead": true, "text": "What I found"},
-      {"isList": true, "items": [{"title": "Fine:", "text": "every script has its `.meta`, the repo is about 7 MB, and the Library, Temp, Logs, `.venv`, recordings and the supplied elephant and pose model are all excluded. `setup_mac.sh` restores them from the pinned starter commit."}, {"title": "Missing:", "text": "the README had no links to the video or the documents."}, {"title": "Stale:", "text": "`DIGIPHANT_SETUP.md` still described the Savannah setup and said nothing about the Circus scene or the tracking changes."}, {"title": "Wrong:", "text": "the only build scene was `ABA_P2`, not the Circus scene we performed in."}]},
-      {"isText": true, "text": "I fixed all four, added the group reflection to the README, and committed."},
-      {"isHead": true, "text": "The push was rejected"},
-      {"isText": true, "text": "When I pushed, Git refused because Bhargavi had pushed two commits on Dec 9 (the Santa hat bush, a camera permission retry, and capture tools). I merged them instead of rewriting history. There were no conflicts, and I checked the README, setup doc and build settings after the merge. I did not reopen the merged project in Unity, so that check is still open."},
-      {"isHead": true, "text": "Sequence diagram"},
-      {"isText": true, "text": "To document how the system works over time rather than what is in it, I drew one pass of the live loop as a sequence."},
-      {"isPhoto": true, "src": "images/dt-sequence-diagram.png", "figref": "23.1", "text": "Sequence of one moment: from a performer’s movement to the elephant, and back to the performer through the cue cards"},
-      {"isText": true, "text": "What the sequence shows that the architecture map does not: our role remapping has to run before the instructor’s controls read the signals (step 5), and the performers are inside the loop. What the cue cards ask for changes what they do next."}
-    ]
-  },
-  {
-    num: "22", title: "Three Performers in One Webcam", type: "PROJECT", date: "12.03", longDate: "DEC 03 2026",
-    stamp: "A22 / 2026", figref: null, heroSlot: null,
-    blocks: [
-      {"isText": true, "text": "Later the same day I hit the next problem. With three people sitting side by side, the bridge found only one or two of them."},
-      {"isHead": true, "text": "Why"},
-      {"isText": true, "text": "MediaPipe shrinks the whole picture before it looks for people. On a 640 x 480 webcam picture, three people next to each other become very small, and the model misses some of them. Lowering the threshold had only helped partly."},
-      {"isHead": true, "text": "The fix: look in strips"},
-      {"isText": true, "text": "The bridge already splits the picture into three sections, one per performer. I made it search each section separately: it cuts the picture into the same strips the performers sit in, with a little extra width on each side, runs the pose model on each strip, and maps the bodies back to whole-picture coordinates. It keeps a body only for the strip its shoulders are in, and drops duplicates where two strips overlap. With one performer, it still searches the whole picture."},
-      {"isCode": true, "text": "SECTION_MARGIN = .04      # a person a little past a line keeps their section\nSECTION_PADDING = .08     # extra width on each side of a strip, as a fraction of the picture"},
-      {"isText": true, "text": "The sections also decide who is who. Whoever sits in a section is that performer, so nobody is followed around the room and nobody is swapped. If two people end up in one section, the one nearer its middle counts. I tested it with three performers at the camera."},
-      {"isHead": true, "text": "What it costs"},
-      {"isText": true, "text": "The model runs once per strip instead of once per frame. The webcam still only gives a 640 x 480 picture on macOS, so three people need to sit about 2 m back, with gaps between them, faces lit from the front, and raised hands kept inside the picture."},
-      {"isText": true, "text": "I merged this into the team repository the same afternoon."}
-    ]
-  },
-  {
-    num: "21", title: "Head Tilt and Roles", type: "PROJECT", date: "12.03", longDate: "DEC 03 2026",
+    num: "21", title: "Digital Twin Final", type: "PROJECT", date: "12.12", longDate: "DEC 12 2026",
     stamp: "A21 / 2026", figref: null, heroSlot: null,
     blocks: [
-      {"isText": true, "text": "Bhargavi and Aslina had built the Circus course by now: a tightrope in the wind, two doors to a pretty or a nasty tunnel, and a garden. My job today was to make the three roles real, so each person is controlling something the whole time."},
-      {"isHead": true, "text": "What did not work"},
-      {"isText": true, "text": "The starter’s mapping had one person’s left hand drive forward, and the legs followed one performer’s hand heights. A raised hand therefore held that side’s legs up, and the person who walks could not also be the person with the trunk. I replaced it:"},
-      {"isList": true, "items": [{"title": "P1, steering:", "text": "tilts the head. It steers, and balances on the tightrope."}, {"title": "P2, walking:", "text": "raises a hand, either one. The higher the hand, the faster the walk."}, {"title": "P3, speed and trunk:", "text": "raises a hand to add speed on top of the walk, up to a run. The right hand curls the trunk, which tears down spider webs in the tunnels."}]},
-      {"isText": true, "text": "The legs now follow the walk animation, not the hands. In the tunnels P2’s hand covers walking and running on its own, and P3 only has the trunk."},
-      {"isHead": true, "text": "Head tilt instead of body lean"},
-      {"isText": true, "text": "Steering used to come from leaning the body, and in seated mode from tilting the shoulders. I wrote `ABATracking/bridge_head_tilt.py`, which loads the instructor’s bridge unchanged and replaces only that one channel with the tilt of the head, so it works the same seated or standing."},
-      {"isCode": true, "text": "def head_tilt(landmarks):\n    # try the ears first, then the outer eye corners, keep whichever the model is surer of\n    for left, right in (EARS, EYES):\n        q = quality((left, right))\n        ...\n        width = max(math.dist((l.x, l.y), (r.x, r.y)), .01)\n        best_value = (l.y - r.y) / width * TILT_GAIN   # tilt of the line between the two points\n    return clamp(best_value, -3, 3), best_quality"},
-      {"isText": true, "text": "Two things I had to handle. If the head cannot be seen (hair, a hat), the tilt reads level instead of steering wildly, and the person is still tracked from their body. And the steering is mirrored, so tilting to your own right turns the elephant right, which matches what people see on the preview."},
-      {"isHead": true, "text": "Smaller changes"},
-      {"isList": true, "items": [{"title": "Detection threshold:", "text": "lowered from .5 to .4 so people further from the camera are found more often."}, {"title": "Dropouts:", "text": "if the camera loses someone for under a second, their last movement is kept, so a flicker does not stop the elephant."}, {"title": "Tightrope:", "text": "a lean counts for more, there is less tipping, more room before falling, and gentler, rarer gusts."}]},
-      {"isPhoto": true, "src": "images/dt-system-architecture.png", "figref": "21.1", "text": "System architecture: our code (gold dashed) against the instructor’s starter (white), from the performers to the elephant, with the cue cards closing the loop"},
-      {"isText": true, "text": "The diagram is the main thing I learned today. The instructor’s code does the pose estimation and the movement. The three places we changed the system are where people are sorted, how steering is measured, and who controls what."}
+      {"isText": true, "text": "Today I checked our team repository against the submission list. It needs the scene, our scripts with their `.meta` files, Packages and ProjectSettings, the modified Python, a README with links and `DIGIPHANT_SETUP.md`, and nothing heavy."},
+      {"isHead": true, "text": "What I Found"},
+      {"isText": true, "text": "The repo was in good shape: every script has its `.meta`, it’s about 7 MB, and the Library, Temp, Logs, recordings and the supplied elephant and pose model are all left out. Three things were wrong. The README had no links to the video or documents, `DIGIPHANT_SETUP.md` still described the Savannah setup, and the only build scene was `ABA_P2` instead of the Circus scene we performed in. I fixed all three, added the group reflection to the README and committed."},
+      {"isText": true, "text": "When I pushed, Git refused because Bhargavi had pushed two commits on Dec 9. I merged them instead of rewriting history, with no conflicts, and checked the README, setup doc and build settings afterwards. I haven’t reopened the merged project in Unity yet."},
+      {"isHead": true, "text": "Sequence Diagram"},
+      {"isText": true, "text": "To show how the system works over time, I drew one pass of the live loop as a sequence."},
+      {"isPhoto": true, "src": "images/dt-sequence-diagram.png", "figref": "21.1", "text": "Sequence of one moment: from a performer’s movement to the elephant, and back to the performer through the cue cards"},
+      {"isHead": true, "text": "Reflections"},
+      {"isText": true, "text": "The architecture diagram shows what is in the system, and the sequence shows what happens in what order. Our role remapping has to run before the instructor’s controls read the signals, and the performers are inside the loop, because what the cue cards ask for changes what they do next."}
     ]
   },
   {
-    num: "20", title: "Dream Tunnel Course", type: "PROJECT", date: "12.01", longDate: "DEC 01 2026",
+    num: "20", title: "Digital Twin Roles", type: "PROJECT", date: "12.03", longDate: "DEC 03 2026",
     stamp: "A20 / 2026", figref: null, heroSlot: null,
     blocks: [
-      {"isText": true, "text": "In class we agreed the elephant needs a course of our own, with something to do for every performer. I built one that moves from a dull real world, through a tunnel, into a bright other world. It is inspired by the film Coraline, but it uses no images, characters or sets from it. Everything is generated in code: the geometry, the textures and the materials."},
-      {"isHead": true, "text": "The three parts"},
-      {"isList": true, "items": [{"title": "Real room:", "text": "faded wallpaper, water stains, rain on the windows, moving boxes and a bare bulb, so it feels deliberately dull."}, {"title": "Tunnel:", "text": "layers of torn felt, cobalt and teal near the viewer, then violet, then a magenta glow, narrowing into a small door at each end."}, {"title": "Other room:", "text": "saturated red and gold, crooked pictures, a fire, and a rug of concentric rings that echoes the tunnel."}]},
-      {"isHead": true, "text": "Camera and bounds"},
-      {"isText": true, "text": "The camera cuts between shots by section. It is fixed and high in the real room, behind and just above the elephant in the tunnel so that steering matches what the performer sees, and fixed in front of the door in the other room. Where the elephant is allowed to go (rooms, doorways, the tunnel, and funnels that guide it into each door) is defined by a set of boxes I can see as pink outlines in the Scene view. Bhargavi followed up on Dec 2 by moving the tunnel camera behind the elephant."},
-      {"isHead": true, "text": "Testing without three people"},
-      {"isText": true, "text": "I cannot test a three-person course alone, so I added a temporary editor-only keyboard drive: W/S and A/D to move, Shift to run, and F to go three times as fast for checking the far end of the tunnel. Using the keys switches the input to the test sliders, and choosing Camera again goes back to tracking."},
-      {"isText": true, "text": "I built it from the pre-Savannah backup scene and left `ABA_P2` untouched. In this scene only, the travel radius is unlimited and the camera does not follow the elephant, because the course cuts its own shots."}
+      {"isText": true, "text": "Bhargavi and Aslina had built the Circus course by now, with a tightrope in the wind, two doors leading to a pretty or a nasty tunnel, and a garden. My job on Dec 3 was to make the three roles real, so each performer controls something all the time, and to make the tracking find all three people."},
+      {"isHead": true, "text": "The Roles"},
+      {"isText": true, "text": "The starter’s mapping had one person’s left hand drive forward, and the legs followed one performer’s hand heights. A raised hand held that side’s legs up, and the person who walks couldn’t also have the trunk. I changed it so each person has one job:"},
+      {"isList": true, "items": [{"title": "P1, steering:", "text": "tilts the head, which steers and balances on the tightrope."}, {"title": "P2, walking:", "text": "raises a hand, either one. The higher the hand, the faster the walk."}, {"title": "P3, speed and trunk:", "text": "raises a hand to add speed up to a run. The right hand curls the trunk, which tears down spider webs in the tunnels."}]},
+      {"isHead": true, "text": "Head Tilt"},
+      {"isText": true, "text": "Steering used to come from leaning the body, or in seated mode from tilting the shoulders. I wrote a Python file, `bridge_head_tilt.py`, that loads the instructor’s tracking program and changes only that one signal, so it measures the tilt of the head. That way it works the same sitting or standing."},
+      {"isCode": true, "text": "def head_tilt(landmarks):\n    # try the ears first, then the outer eye corners, keep whichever the model is surer of\n    for left, right in (EARS, EYES):\n        q = quality((left, right))\n        ...\n        width = max(math.dist((l.x, l.y), (r.x, r.y)), .01)\n        best_value = (l.y - r.y) / width * TILT_GAIN   # tilt of the line between the two points\n    return clamp(best_value, -3, 3), best_quality"},
+      {"isText": true, "text": "If the head can’t be seen, the tilt reads level instead of steering wildly. I also mirrored it, so tilting to your own right turns the elephant right."},
+      {"isHead": true, "text": "Three People in One Picture"},
+      {"isText": true, "text": "With three people side by side, the tracking found only one or two of them. MediaPipe shrinks the whole picture before it looks for people, and our webcam picture is only 640 x 480, so three people next to each other end up very small. Lowering the detection threshold from .5 to .4 only helped a little."},
+      {"isText": true, "text": "The tracking already splits the picture into three sections, one per performer, so I made it search each section separately. It cuts the picture into the same strips the performers sit in and runs the pose model on each one. Then it maps the bodies back onto the whole picture, keeps a body only for the strip its shoulders are in, and drops duplicates. Whoever sits in a section is that performer, so nobody gets swapped. I tested it with three performers at the camera."},
+      {"isCode": true, "text": "SECTION_MARGIN = .04      # a person a little past a line keeps their section\nSECTION_PADDING = .08     # extra width on each side of a strip, as a fraction of the picture"},
+      {"isPhoto": true, "src": "images/dt-system-architecture.png", "figref": "20.1", "text": "System architecture: our code (gold dashed) and the instructor’s starter (white), from the performers to the elephant, with the cue cards closing the loop"},
+      {"isHead": true, "text": "Reflections"},
+      {"isText": true, "text": "Drawing the diagram helped me see where we had changed the system. The instructor’s code finds the poses and moves the elephant. We changed how people are sorted, how steering is measured and who controls what. The pose model now runs once per strip, which costs more work, and three people still need to sit about 2 m back, with gaps between them and raised hands kept inside the picture."}
     ]
   },
   {
-    num: "19", title: "Stand-in Course and Merging the Team Repo", type: "PROJECT", date: "11.29", longDate: "NOV 29 2026",
+    num: "19", title: "Digital Twin Dream Tunnel", type: "PROJECT", date: "12.01", longDate: "DEC 01 2026",
     stamp: "A19 / 2026", figref: null, heroSlot: null,
     blocks: [
-      {"isText": true, "text": "The instructor’s obstacle course had not arrived, so the plan said to use the starter’s Savannah course as a stand-in and keep it swappable. Today I added it and merged my local project into the team repository."},
-      {"isHead": true, "text": "Savannah course"},
-      {"isText": true, "text": "A menu command in the starter injects the course into the open scene, anchored to the elephant’s start point. Before running it I saved a backup of the scene, so removing the course is just opening the backup. The tool’s checks passed:"},
-      {"isCode": true, "text": "SAVANNAH_BUNDLE_OK\nSAVANNAH_VALIDATION_OK   (seed 20261005, 18 trees, 4 landmarks, 144 units of route)\nSAVANNAH_SCENE_COPY_OK\nSAVANNAH_INJECTION_OK"},
-      {"isHead": true, "text": "A limit I found but did not change"},
-      {"isText": true, "text": "One more line in the log was a warning, not a pass:"},
-      {"isCode": true, "text": "SAVANNAH_BOUNDARY_CHECK: existing travel radius is 15; reaching the full course may need 30."},
-      {"isText": true, "text": "The elephant is held inside 15 units of its start, so the outer route and the finish arch cannot be reached. Changing it is a locomotion decision for the team, so I wrote it into `DIGIPHANT_SETUP.md` and left it alone. Bhargavi raised the radius to 30 on Dec 2."},
-      {"isHead": true, "text": "Merging two copies of the project"},
-      {"isText": true, "text": "Bhargavi had created the team repository on Nov 28, and my Nov 24 setup was a separate project. I merged mine into hers: renamed everything to the team name (project and scene `ABA_P2`), pinned the Unity version in the README, brought in the Savannah course and the camera permission script, and added `/Recordings/` to `.gitignore` because the recorder writes to a capitalised folder that the starter’s rule would have missed on a case-sensitive file system. I kept my old folder as a backup."},
-      {"isText": true, "text": "Still open: the course walked in Play mode, three-person calibration, and a test recording."}
+      {"isText": true, "text": "Our course needs to give every performer something to do, so I started building one of our own. It goes from a dull real-world room, through a tunnel, into a bright other world. It’s inspired by the film Coraline, but it uses none of its images, characters or sets. Everything is generated in code: the shapes, the textures and the materials."},
+      {"isHead": true, "text": "The Rooms"},
+      {"isList": true, "items": [{"title": "Real room:", "text": "faded wallpaper, water stains, rain on the windows, moving boxes and a bare bulb, so it feels dull on purpose."}, {"title": "Tunnel:", "text": "layers of torn felt, cobalt and teal near the viewer, then violet, then a magenta glow, narrowing into a small door at each end."}, {"title": "Other room:", "text": "saturated red and gold, crooked pictures, a fire, and a rug of rings that echoes the tunnel."}]},
+      {"isHead": true, "text": "Camera and Testing"},
+      {"isText": true, "text": "The camera cuts between shots as the elephant moves. It’s fixed and high up in the real room, behind the elephant in the tunnel so steering matches what the performer sees, and facing the door in the other room. Bhargavi changed the tunnel camera to sit behind the elephant on Dec 2. I also drew boxes that mark where the elephant is allowed to go, which show as pink outlines in the Scene view."},
+      {"isText": true, "text": "I can’t test a three-person course on my own, so I added a keyboard drive that only works in the editor. W/S and A/D move the elephant, Shift runs, and F goes three times as fast, which helps for checking the far end of the tunnel."},
+      {"isHead": true, "text": "Reflections"},
+      {"isText": true, "text": "Building the course in code means I can change it quickly, but I can’t judge how it feels with the keyboard alone. Next I want to try it with real tracking instead of the keys."}
     ]
   },
   {
     num: "18", title: "Digital Twin Setup", type: "PROJECT", date: "11.24", longDate: "NOV 24 2026",
     stamp: "A18 / 2026", figref: null, heroSlot: null,
     blocks: [
-      {"isText": true, "text": "Project 2 is a digital twin. Three people drive one rigged elephant through an obstacle course in Unity, using webcam body tracking (MediaPipe). The instructor supplies a starter kit with the elephant, a Python tracking bridge and the Unity scripts that turn body signals into movement. My team is ABA: Bhargavi Gundla, Aslina Cheng and me. Today I set the project up on my Mac."},
+      {"isText": true, "text": "This project is a digital twin. Three people control one rigged elephant through an obstacle course in Unity, using webcam body tracking (MediaPipe). The instructor gives us a starter kit with the elephant, a Python tracking program and Unity scripts that turn body signals into movement. My team is ABA, with Bhargavi Gundla and Aslina Cheng."},
       {"isHead": true, "text": "Setup"},
-      {"isText": true, "text": "I used Unity 6000.6.10f1 with the Universal 3D (URP) template, and a Python 3.12 virtual environment for the tracking bridge. I pinned the starter kit to one commit, so the three of us all build from the same files. The instructor’s 11 Python tests passed, and Unity imported the project with no compile errors."},
-      {"isHead": true, "text": "First failure: no camera"},
-      {"isText": true, "text": "When I pressed Play, Unity launched the bridge, but the bridge never got a camera picture. Its log said:"},
+      {"isText": true, "text": "On Nov 24 I set the project up on my Mac with Unity 6000.6.10f1 and a Python 3.12 environment. I pinned the starter kit to one commit, so all three of us build from the same files. The instructor’s 11 Python tests passed and Unity imported the project with no compile errors."},
+      {"isHead": true, "text": "No Camera"},
+      {"isText": true, "text": "When I pressed Play, Unity started the tracking program, but it never got a picture. Its log said:"},
       {"isCode": true, "text": "OpenCV: not authorized to capture video (status 0)"},
-      {"isText": true, "text": "Unity also never appeared in System Settings under Privacy & Security, Camera, so there was nothing for me to switch on. The cause is how macOS asks. It only shows the camera prompt when an app with a window opens a camera. The bridge is a windowless child process, so its request is silently dropped."},
-      {"isHead": true, "text": "The fix"},
-      {"isText": true, "text": "I wrote a small editor script, `CameraPermission.cs`, that opens the camera from Unity itself with a `WebCamTexture`. That triggers the prompt for Unity, and the bridge Unity launches then inherits the access. After I allowed it and reopened Unity, the camera opened. Unity lists two cameras here: 0 is the MacBook camera and 1 is my iPhone (Continuity Camera), so the camera index may need changing if the preview shows the wrong one."},
-      {"isText": true, "text": "I have not yet confirmed the preview picture by eye, so that stays on my to-do list. Next I need a course to drive through, since the instructor’s procedural course has not arrived."}
+      {"isText": true, "text": "Unity also wasn’t listed under Camera in Privacy & Security, so there was nothing to switch on. macOS only asks for camera access when an app with a window opens a camera, and the tracking program has no window. I wrote a small script, `CameraPermission.cs`, that opens the camera from Unity itself. That makes macOS ask Unity, and the tracking program Unity starts gets the same access. After I allowed it, the camera opened."},
+      {"isHead": true, "text": "Savannah Course"},
+      {"isText": true, "text": "The instructor’s obstacle course hasn’t arrived, so our plan said to use the Savannah course from the starter kit as a stand-in. On Nov 29 I added it with a menu command, after saving a backup of the scene. The tool’s checks passed, apart from one warning:"},
+      {"isCode": true, "text": "SAVANNAH_BOUNDARY_CHECK: existing travel radius is 15; reaching the full course may need 30."},
+      {"isText": true, "text": "The elephant can only travel 15 units from its start, so it can’t reach the end of the course. I left it as a team decision, and Bhargavi set the radius to 30 on Dec 2."},
+      {"isHead": true, "text": "Merging"},
+      {"isText": true, "text": "Bhargavi had started our team repository on Nov 28, and my setup was a separate project, so I merged mine into hers. I renamed the project and scene to ABA_P2, pinned the Unity version in the README and added the camera script. I also added the Recordings folder to `.gitignore`, because the recorder saves to a folder with a capital R that the starter’s rule would miss."},
+      {"isHead": true, "text": "Reflections"},
+      {"isText": true, "text": "Merging was mostly about keeping track of which files came from the instructor and which came from us. I haven’t looked closely at the camera preview yet, and we still need to walk the course, calibrate with three people and test a recording."}
     ]
   },
   {
-    num: "17", title: "Teachable Machine Charrette", type: "EXERCISE", date: "11.23", longDate: "NOV 23 2026",
+    num: "17", title: "Teachable Machine", type: "EXERCISE", date: "11.23", longDate: "NOV 23 2026",
     stamp: "A17 / 2026", figref: null, heroSlot: null,
     blocks: [
-      {"isText": true, "text": "For the Teachable Machine charrette I trained two small classifiers in the browser and tested each one live on my webcam: an image model on fruit and vegetables, and a pose model on arm movements. I wanted to compare them because they learn from different things."},
-      {"isHead": true, "text": "Image model: fruit and vegetables"},
-      {"isText": true, "text": "The image model has four classes: Apple, Orange, Pear and Potato. I recorded the samples with the webcam, holding each object up to the camera. Orange has 152 image samples, Pear 89 and Potato 129, plus the Apple class above them. When I held an orange up in the preview, the output read Orange at 92%, with a small amount of Pear and nothing for Apple or Potato."},
-      {"isPhoto": true, "src": "images/tm-image-fruit-veg.jpg", "figref": "17.1", "text": "Training an image classifier on webcam samples of an apple, an orange, a pear and a potato, and testing it with an orange"},
-      {"isText": true, "text": "Looking at the sample strips, the classes were not recorded under the same conditions. The Pear samples are dark with a black background, while the Orange and Potato samples are brighter and include my hand. An image model learns the whole picture, not only the object, so lighting, background and my hand can become part of what a class means. This is a possible weak point, and I have not tested it."},
-      {"isHead": true, "text": "Pose model: arm movements"},
-      {"isText": true, "text": "The pose model works differently. Instead of whole pictures, its samples are body poses: the preview draws points on my face and a line across my shoulders. I trained six classes: L Arm Lift (73 pose samples), R Arm Lift (91), Neutral (103), Arms Crossed, Thumbs Up and Thumbs Down."},
-      {"isList": true, "items": [{"title": "Epochs:", "text": "50"}, {"title": "Batch size:", "text": "16"}, {"title": "Learning rate:", "text": "0.0001"}]},
-      {"isText": true, "text": "In the preview, holding a thumbs up gave Thumbs Up at 100%, and all the other classes stayed at zero."},
-      {"isPhoto": true, "src": "images/tm-pose-arm-lifts.jpg", "figref": "17.2", "text": "Training a pose classifier on arm lifts, arms crossed and thumbs, and testing it with a thumbs up"},
-      {"isHead": true, "text": "What I took from it"},
-      {"isList": true, "items": [{"title": "The two models see different things:", "text": "the image model sees everything in the frame, while the pose model sees only body points, so a background or a pair of headphones matters much less."}, {"title": "The arm lift classes are close to our project:", "text": "a raised left or right hand against a neutral pose is the kind of movement our elephant roles use, so it was useful to compare with the MediaPipe signals the starter kit already gives us."}, {"title": "Unequal class sizes:", "text": "my pose classes have 73, 91 and 103 samples. Recording the same number for each class would be fairer."}]}
+      {"isText": true, "text": "For this exercise I trained two models in Teachable Machine and tested each one live on my webcam. The first was an image model that tells fruit and vegetables apart. The second was a pose model that recognizes arm movements."},
+      {"isHead": true, "text": "Image Model"},
+      {"isText": true, "text": "I made four classes: Apple, Orange, Pear and Potato. For each one I held the object up to my webcam and recorded samples. That gave me 152 samples for Orange, 89 for Pear and 129 for Potato, plus a set for Apple. When I held up an orange, the model said Orange at 92%."},
+      {"isPhoto": true, "src": "images/tm-image-fruit-veg.jpg", "figref": "17.1", "text": "Training the image model on webcam samples of an apple, an orange, a pear and a potato, and testing it with an orange"},
+      {"isText": true, "text": "The other objects worked too. The apple came back at 100% and the potato at 85%."},
+      {"isPhotoPair": true, "srcA": "images/tm-test-apple.jpg", "figrefA": "17.2", "textA": "Apple, 100%", "srcB": "images/tm-test-potato.jpg", "figrefB": "17.3", "textB": "Potato, 85%"},
+      {"isHead": true, "text": "When Nothing Is There"},
+      {"isText": true, "text": "Then I tried things it had never been taught. With nothing in my hand, it said Potato at 78%. When I gave it a thumbs up, it said Potato at 92%."},
+      {"isPhotoPair": true, "srcA": "images/tm-test-thumbs-potato.jpg", "figrefA": "17.4", "textA": "A thumbs up with no object: Potato, 92%", "srcB": "images/tm-test-empty-potato.jpg", "figrefB": "17.5", "textB": "Nothing in the frame: Potato, 78%"},
+      {"isText": true, "text": "I only gave it four classes, so it has to pick one of them every time. There is no class for an empty scene. I also think the potato samples are partly to blame, because I recorded them with my hand in the frame, so my hand without a potato looks a lot like them. The pear samples are dark with a black background, while the other classes are bright, so the model has more than the fruit to go on."},
+      {"isHead": true, "text": "Pose Model"},
+      {"isText": true, "text": "For the pose model I made six classes: L Arm Lift (73 samples), R Arm Lift (91), Neutral (103), Arms Crossed, Thumbs Up and Thumbs Down. Instead of whole pictures, it learns from body points, which show as dots on my face and a line across my shoulders. I trained it for 50 epochs with a batch size of 16 and a learning rate of 0.0001."},
+      {"isPhoto": true, "src": "images/tm-pose-arm-lifts.jpg", "figref": "17.6", "text": "Training the pose model on arm lifts, arms crossed and thumbs, and testing it with a thumbs up"},
+      {"isText": true, "text": "Both thumbs gestures came back at 100%."},
+      {"isPhotoNarrow": true, "src": "images/tm-test-thumbs-down.jpg", "figref": "17.7", "text": "Thumbs down, 100%"},
+      {"isHead": true, "text": "Reflections"},
+      {"isText": true, "text": "The two models learn from different things. The image model looks at the whole picture, so my background, the lighting and my hand all became part of what it learned. The pose model only sees body points, so it ignores all of that, and it gave 100% on both gestures I tried."},
+      {"isText": true, "text": "The arm lift classes are close to the movements in our digital twin project, where a raised hand controls part of the elephant."},
+      {"isText": true, "text": "Next, I want to add an empty-scene class to the fruit model, and record the same number of samples for every class."}
     ]
   },
   {
